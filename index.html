@@ -32,7 +32,7 @@
   .st b{display:block;font-size:9px;color:#8a8a8a;font-weight:400}
   .st span{font-size:15px;font-weight:500}
   .cwrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid #2a2a2a;background:#000;margin-bottom:5px}
-  canvas{width:100%;display:block;touch-action:none;max-height:50vh}
+  canvas{width:100%;display:block;touch-action:none;max-height:62vh;image-rendering:auto}
   .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:16px;color:#eee;background:rgba(0,0,0,.72);line-height:1.6}
   .row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
   .b{flex:1;min-width:64px;padding:10px 5px;border-radius:8px;border:1px solid #2a2a2a;background:#1a1a1a;color:#e8e8e8;font-family:inherit;font-size:11px;cursor:pointer}
@@ -57,7 +57,7 @@
     .split{display:flex;gap:8px;align-items:flex-start}
     .camcol{flex:1 1 auto}
     .panel{flex:0 0 330px;max-width:330px}
-    canvas{max-height:74vh}
+    canvas{max-height:78vh}
     .keys{grid-template-columns:repeat(13,1fr)}
     .adv .a{font-size:32px}
   }
@@ -69,7 +69,7 @@
 
   <div id="setup">
     <div class="split">
-      <div class="camcol"><div class="cwrap"><canvas id="cv" width="480" height="300"></canvas><div class="msg" id="msg">camera start dabao</div></div></div>
+      <div class="camcol"><div class="cwrap"><canvas id="cv" width="960" height="600"></canvas><div class="msg" id="msg">camera start dabao</div></div></div>
       <div class="panel">
         <div class="wiz"><div class="n" id="wN">setup</div><div class="t" id="wT">Phone set karo</div><div class="h" id="wH">Camera dabao, phone ko theek se set karo. Jab lage to Lock dabao.</div></div>
         <div class="prog"><i id="wP"></i></div>
@@ -82,7 +82,7 @@
 
   <div id="main" class="hide">
     <div class="split">
-      <div class="camcol"><div class="cwrap"><canvas id="cv2" width="480" height="300"></canvas></div></div>
+      <div class="camcol"><div class="cwrap"><canvas id="cv2" width="960" height="600"></canvas></div></div>
       <div class="panel">
         <div class="adv"><div class="a none" id="a">—</div><div class="w" id="w">seat lo</div></div>
         <div class="prob">
@@ -112,7 +112,7 @@
   const $=i=>document.getElementById(i);
   const cv=$('cv'),ctx=cv.getContext('2d',{willReadFrequently:true});
   const cv2=$('cv2'),ctx2=cv2.getContext('2d',{willReadFrequently:true});
-  const TW=480,TH=300,BETTC=2;
+  const TW=960,TH=600,BETTC=2;
   let phase='aim';
   let S={p:[],d:null,rc:0,dk:8,cnt:{},seen:{}};
   let T={},Z={seats:new Array(7).fill(null),bets:new Array(7).fill(null),dealer:null,strip:null,name:null};
@@ -210,11 +210,11 @@
   }
   function renderTeach(){
     if(frozen)ctx.putImageData(frozen,0,0);
-    ctx.lineWidth=1;ctx.strokeStyle='rgba(120,220,140,.5)';
+    ctx.lineWidth=2;ctx.strokeStyle='rgba(120,220,140,.5)';
     Z.seats.forEach(z=>{if(z)ctx.strokeRect(z.x,z.y,z.w,z.h)});
     Z.bets.forEach(z=>{if(z)ctx.strokeRect(z.x,z.y,z.w,z.h)});
     if(Z.dealer)ctx.strokeRect(Z.dealer.x,Z.dealer.y,Z.dealer.w,Z.dealer.h);
-    if(pending){ctx.strokeStyle='#0ff';ctx.lineWidth=2;ctx.strokeRect(pending.x,pending.y,pending.w,pending.h)}
+    if(pending){ctx.strokeStyle='#0ff';ctx.lineWidth=3;ctx.strokeRect(pending.x,pending.y,pending.w,pending.h)}
   }
   function crop(z){const d=ctx.getImageData(z.x,z.y,z.w,z.h).data,g=new Float32Array(z.w*z.h);
     for(let i=0,p=0;i<d.length;i+=4,p++)g[p]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;return{w:z.w,h:z.h,g}}
@@ -222,13 +222,13 @@
   cv.addEventListener('pointerdown',e=>{if(phase!=='teach'||!frozen)return;
     const b=cv.getBoundingClientRect(),k=TW/b.width;drag={x:(e.clientX-b.left)*k,y:(e.clientY-b.top)*k}});
   cv.addEventListener('pointermove',e=>{if(!drag)return;const b=cv.getBoundingClientRect(),k=TW/b.width;
-    renderTeach();ctx.strokeStyle='#0ff';ctx.lineWidth=2;
+    renderTeach();ctx.strokeStyle='#0ff';ctx.lineWidth=3;
     ctx.strokeRect(drag.x,drag.y,(e.clientX-b.left)*k-drag.x,(e.clientY-b.top)*k-drag.y)});
   cv.addEventListener('pointerup',e=>{if(!drag)return;const b=cv.getBoundingClientRect(),k=TW/b.width;
     const x2=(e.clientX-b.left)*k,y2=(e.clientY-b.top)*k;
     const z={x:Math.max(0,Math.min(drag.x,x2)|0),y:Math.max(0,Math.min(drag.y,y2)|0),
       w:Math.abs(x2-drag.x)|0,h:Math.abs(y2-drag.y)|0};
-    drag=null;if(z.w<8||z.h<8){renderTeach();return}
+    drag=null;if(z.w<12||z.h<12){renderTeach();return}
     pending=z;renderTeach();$('wSet').disabled=false});
 
   function commit(z){
@@ -281,7 +281,8 @@
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;video=null;
       $('pCam').textContent='camera off';$('pCam').className='pill';$('wLock').disabled=true;return}
     try{
-      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640}}});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
+        width:{ideal:1280},height:{ideal:960}}});
       video=document.createElement('video');video.srcObject=stream;video.muted=true;video.playsInline=true;
       await video.play();$('msg').style.display='none';$('pCam').textContent='camera live';
       $('pCam').className='pill live';$('wLock').disabled=false;loop();
@@ -294,15 +295,15 @@
     setTimeout(loop,120);
   }
   function drawMain(){
-    ctx2.lineWidth=1;
     Z.seats.forEach((z,i)=>{if(!z)return;
-      ctx2.lineWidth=(i===mine)?3:1;
+      ctx2.lineWidth=(i===mine)?4:2;
       ctx2.strokeStyle=(i===mine)?'#22c55e':'rgba(120,220,140,.3)';
-      ctx2.strokeRect(z.x,z.y,z.w,z.h);ctx2.lineWidth=1;
+      ctx2.strokeRect(z.x,z.y,z.w,z.h);
       ctx2.fillStyle=(i===mine)?'#22c55e':'rgba(180,220,190,.7)';
-      ctx2.font='12px sans-serif';ctx2.fillText(i+1,z.x+3,z.y+13);
+      ctx2.font='18px sans-serif';ctx2.fillText(i+1,z.x+5,z.y+22);
     });
-    if(Z.dealer){ctx2.strokeStyle='rgba(120,220,140,.25)';ctx2.strokeRect(Z.dealer.x,Z.dealer.y,Z.dealer.w,Z.dealer.h)}
+    if(Z.dealer){ctx2.lineWidth=2;ctx2.strokeStyle='rgba(120,220,140,.25)';
+      ctx2.strokeRect(Z.dealer.x,Z.dealer.y,Z.dealer.w,Z.dealer.h)}
   }
   cv2.addEventListener('pointerdown',e=>{
     if(phase!=='main')return;
@@ -327,10 +328,10 @@
   function bestIn(G,z,t){let b=-1;
     for(const sc of [0.85,1,1.15]){const tw=Math.round(t.w*sc),th=Math.round(t.h*sc);
       if(tw>z.w||th>z.h)continue;
-      for(let oy=0;oy<=z.h-th;oy+=4)for(let ox=0;ox<=z.w-tw;ox+=4){const v=ncc(G,z.x+ox,z.y+oy,tw,th,t.g);if(v>b)b=v}}
+      for(let oy=0;oy<=z.h-th;oy+=6)for(let ox=0;ox<=z.w-tw;ox+=6){const v=ncc(G,z.x+ox,z.y+oy,tw,th,t.g);if(v>b)b=v}}
     return b}
   function busy(G,z){if(!z)return false;let sm=0,ss=0,n=0;
-    for(let y=z.y;y<z.y+z.h;y+=2)for(let x=z.x;x<z.x+z.w;x+=2){const v=G[y*TW+x];sm+=v;ss+=v*v;n++}
+    for(let y=z.y;y<z.y+z.h;y+=3)for(let x=z.x;x<z.x+z.w;x+=3){const v=G[y*TW+x];sm+=v;ss+=v*v;n++}
     if(!n)return false;const m=sm/n;return Math.sqrt(Math.max(ss/n-m*m,0))>26}
 
   function detect(c){
@@ -338,7 +339,7 @@
     const G=grayOf(c);
     if(Z.strip&&Z.name&&!locked){
       let bv=-1,bx=0;
-      for(let ox=0;ox<=Z.strip.w-Z.name.w;ox+=3){
+      for(let ox=0;ox<=Z.strip.w-Z.name.w;ox+=4){
         const v=ncc(G,Z.strip.x+ox,Z.strip.y,Z.name.w,Z.name.h,Z.name.g);
         if(v>bv){bv=v;bx=ox}}
       if(bv>=0.66){let bd=1e9,bi=-1;
