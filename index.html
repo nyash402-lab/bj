@@ -186,7 +186,7 @@
     pending=null;$('wSet').disabled=true;
     $('wSkip').classList.toggle('hide',!s.opt&&s.k!=='pick');
     $('wBack').disabled=step===0;
-    if(s.k==='pick'){
+    if(s.k==='pick){
       $('pick').classList.remove('hide');$('pick').innerHTML='';
       for(let i=0;i<7;i++){const b=document.createElement('button');b.textContent=i+1;
         if(mine===i)b.className='on';
@@ -252,7 +252,7 @@
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;running=false;video=null;
       $('pCam').textContent='camera off';$('pCam').className='pill';return}
     try{
-      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640}}});
       video=document.createElement('video');video.srcObject=stream;video.muted=true;video.playsInline=true;
       await video.play();$('msg').style.display='none';$('pCam').textContent='camera live';
       $('pCam').className='pill live';running=true;loop();
